@@ -1,4 +1,4 @@
-#N canvas 867 26 713 470 12;
+#N canvas 867 26 713 484 12;
 #X obj 235 55 inlet~;
 #X obj 358 53 inlet~;
 #X obj 43 188 *~ 1.5;
