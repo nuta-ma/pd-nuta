@@ -105,14 +105,15 @@ static t_int *morph_tilde_perform(t_int *w)
     iaa[n] = 1 + aa[n - 1] / 2 / iaa[n];
     iab[n] = 1 + ab[n - 1] / 2 / iab[n];
 
-    double t, f, ia, p1, p2, f_prev = 0, ia_prev = 0, p1_prev = 0, p2_prev = 0;
+    double t, fa, fp, ia, p1, p2, fa_prev = 0, fp_prev = 0, ia_prev = 0, p1_prev = 0, p2_prev = 0;
     do
     {
         if (iab[j + 1] < iaa[i + 1])
         {
             j++;
             t = (iab[j] - iaa[i]) / (iaa[i + 1] - iaa[i]);
-            f = pow((i + t) / j, 1 - ta) * j;
+            fa = pow((i + t) / j, 1 - ta) * j;
+            fp = pow((i + t) / j, 1 - tp) * j;
             ia = iab[j];
             p1 = avgphase((i == 0) ? avgphase(-pa[1], pa[0], t) : avgphase(pa[i - 1], pa[i], t), pb[j - 1], tp);
             p2 = avgphase((i == n - 1) ? avgphase(pa[n - 1], -pa[n - 2], t) : avgphase(pa[i], pa[i + 1], t), (j == n) ? -pb[n - 2] : pb[j], tp);
@@ -121,21 +122,28 @@ static t_int *morph_tilde_perform(t_int *w)
         {
             i++;
             t = (iab[j] == iab[j + 1]) ? 0 : (iaa[i] - iab[j]) / (iab[j + 1] - iab[j]);
-            f = i * pow((j + t) / i, ta);
+            fa = i * pow((j + t) / i, ta);
+            fp = i * pow((j + t) / i, tp);
             ia = iaa[i];
             p1 = avgphase(pa[i - 1], (j == 0) ? avgphase(-pb[1], pb[0], t) : avgphase(pb[j - 1], pb[j], t), tp);
             p2 = avgphase((i == n) ? -pa[n - 2] : pa[i], (j == n - 1) ? avgphase(pb[n - 1], -pb[n - 2], t) : avgphase(pb[j], pb[j + 1], t), tp);
         }
 
-        for (k = (unsigned int) f_prev; k < (unsigned int) f; k++)
+        for (k = (unsigned int) fa_prev; k < (unsigned int) fa; k++)
         {
-            t = (k + 1 - f_prev) / (f - f_prev);
+            t = (k + 1 - fa_prev) / (fa - fa_prev);
             iac[k] = ia_prev + (ia - ia_prev) * t;
+        }
+
+        for (k = (unsigned int) fp_prev; k < (unsigned int) fp; k++)
+        {
+            t = (k + 1 - fp_prev) / (fp - fp_prev);
             pc1[k] = avgphase(p1_prev, p1, t);
             pc2[k] = avgphase(p2_prev, p2, t);
         }
 
-        f_prev = f;
+        fa_prev = fa;
+        fp_prev = fp;
         ia_prev = ia;
         p1_prev = p1;
         p2_prev = p2;
